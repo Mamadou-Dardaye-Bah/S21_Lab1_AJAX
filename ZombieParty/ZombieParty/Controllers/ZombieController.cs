@@ -32,6 +32,35 @@ namespace ZombieParty.Controllers
             return View(zombiesList);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> Favorite(int id)
+        {
+            Zombie zombie = await _serviceZ.GetByIdAsync(id);
+
+            if (zombie == null)
+            {
+                return NotFound($"Could not find zombie with id: {id}");
+            }
+
+            zombie.IsFavorite = !zombie.IsFavorite;
+            _baseDonnees.Update(zombie);
+            await _baseDonnees.SaveChangesAsync();
+
+            return Json(zombie.IsFavorite);
+        }
+
+        public async Task<IActionResult> Details(int id)
+        {
+            Zombie zombie = await _serviceZ.GetByIdAsync(id);
+
+            if (zombie == null)
+            {
+                return NotFound($"Could not find zombie with id: {id}");
+            }
+            return PartialView("_ZombieDetails", zombie);
+        }
+
+
         public async Task<IActionResult> StrongestZombies()
         {
             List<Zombie> zombiesList = await _baseDonnees.Zombies.Where(z => z.Point >= 8).OrderBy(z => z.Name).Include(z => z.ZombieType).ToListAsync();
@@ -176,6 +205,7 @@ namespace ZombieParty.Controllers
             zombieVM.ZombieTypeSelectList = (IEnumerable<SelectListItem>?)_serviceZT.ListZombieTypeDisponible();
 
             return View(zombieVM);
+     
         }
     }
 }

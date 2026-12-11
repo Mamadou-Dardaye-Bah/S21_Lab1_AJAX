@@ -42,6 +42,5 @@ namespace ZombieParty.Models
         [ValidateNever] 
         public virtual List<HuntingLog> HuntingLogs { get; set; }
 
-        public bool IsFavorite { get; set; }
     }
 }
